@@ -1,493 +1,268 @@
-[project]
-authors = [{ name = "xarray Developers", email = "xarray@googlegroups.com" }]
-classifiers = [
-  "Development Status :: 5 - Production/Stable",
-  "Operating System :: OS Independent",
-  "Intended Audience :: Science/Research",
-  "Programming Language :: Python",
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
-  "Programming Language :: Python :: 3.15",
-  "Topic :: Scientific/Engineering",
-]
-description = "N-D labeled arrays and datasets in Python"
-dynamic = ["version"]
-license = "Apache-2.0"
-name = "xarray"
-readme = "README.md"
-requires-python = ">=3.12"
-
-dependencies = ["numpy>=2.2", "packaging>=25.0", "pandas>=2.3"]
-
-# We don't encode minimum requirements here (though if we can write a script to
-# generate the text from `min_deps_check.py`, that's welcome...). We do add
-# `numba>=0.54` here because of https://github.com/astral-sh/uv/issues/7881;
-# note that it's not a direct dependency of xarray.
-
-[project.optional-dependencies]
-accel = [
-  "scipy>=1.16",
-  "bottleneck",
-  "numbagg>=0.9,!=0.9.5", # 0.9.5 breaks dask.array.nanmedian
-  "numba>=0.62",          # numba 0.62 added support for numpy 2.3
-  "flox>=0.10",
-  "opt_einsum",
-]
-complete = ["xarray[accel,etc,io,parallel,viz]"]
-io = [
-  "netCDF4>=1.7.0",
-  # h5netcdf 1.8.0 introduced a few compatibility features with netcdf4
-  # https://github.com/pydata/xarray/issues/10657#issuecomment-3711095986
-  "h5netcdf[h5py]>=1.8.0",
-  "pydap",
-  "scipy>=1.16",
-  "zarr>=3.1",
-  "fsspec",
-  "cftime",
-  "pooch",
-]
-arrow = ["pyarrow"]
-etc = ["sparse>=0.17"]
-parallel = ["dask[complete]"]
-viz = ["cartopy>=0.25", "matplotlib>=3.10", "nc-time-axis", "seaborn"]
-types = [
-  "pandas-stubs",
-  "scipy-stubs",
-  "types-colorama",
-  "types-decorator",
-  "types-defusedxml",
-  "types-docutils",
-  "types-gevent",
-  "types-networkx",
-  "types-openpyxl",
-  "types-pexpect",
-  "types-psutil",
-  "types-pycurl",
-  "types-Pygments",
-  "types-pysocks",
-  "types-python-dateutil",
-  "types-pytz",
-  "types-PyYAML",
-  "types-requests",
-  "types-setuptools",
-  "types-xlrd",
-]
-
-[dependency-groups]
-dev = [
-  "hypothesis",
-  "jinja2",
-  "mypy==2.4.1",
-  "pre-commit",
-  "pytest",
-  "pytest-cov",
-  "pytest-env",
-  "pytest-mypy-plugins>=4.0.0",
-  "pytest-timeout",
-  "pytest-xdist",
-  "pytest-asyncio",
-  "pytz",
-  "ruff>=0.15.0",
-  "sphinx",
-  "sphinx_autosummary_accessors",
-  "xarray[complete,types]",
-]
-
-[project.urls]
-Documentation = "https://docs.xarray.dev"
-SciPy2015-talk = "https://www.youtube.com/watch?v=X0pAhJgySxk"
-homepage = "https://xarray.dev/"
-issue-tracker = "https://github.com/pydata/xarray/issues"
-source-code = "https://github.com/pydata/xarray"
-
-[project.entry-points."xarray.chunkmanagers"]
-dask = "xarray.namedarray.daskmanager:DaskManager"
-
-[build-system]
-build-backend = "setuptools.build_meta"
-requires = ["setuptools>=80", "setuptools-scm>=10", "vcs_versioning"]
-
-[tool.setuptools.packages.find]
-include = ["xarray*"]
-
-[tool.vcs-versioning]
-fallback_version = "9999"
-
-[tool.coverage.run]
-omit = [
-  "*/xarray/tests/*",
-  "*/xarray/compat/dask_array_compat.py",
-  "*/xarray/compat/pdcompat.py",
-  "*/xarray/namedarray/pycompat.py",
-  "*/xarray/core/types.py",
-  "*/xarray/util/generate_*.py",
-]
-source = ["xarray"]
-
-[tool.coverage.report]
-exclude_lines = ["pragma: no cover", "if TYPE_CHECKING"]
-
-[tool.mypy]
-enable_error_code = ["ignore-without-code", "redundant-self", "redundant-expr"]
-exclude = ['build', 'xarray/util/generate_.*\.py']
-files = "xarray"
-show_error_context = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-
-# Much of the numerical computing stack doesn't have type annotations yet.
-[[tool.mypy.overrides]]
-ignore_missing_imports = true
-module = [
-  "bottleneck.*",
-  "cartopy.*",
-  "cf_units.*",
-  "cf_xarray.*",
-  "cfgrib.*",
-  "cftime.*",
-  "cloudpickle.*",
-  "cubed.*",
-  "cupy.*",
-  "fsspec.*",
-  "h5netcdf.*",
-  "h5py.*",
-  "hvplot.*",
-  "IPython.*",
-  "iris.*",
-  "metpy.*",
-  "mpl_toolkits.*",
-  "nc_time_axis.*",
-  "netCDF4.*",
-  "numcodecs.*",
-  "odc.*",
-  "opt_einsum.*",
-  "pint.*",
-  "pint_xarray.*",
-  "pooch.*",
-  "polars.*",
-  "pyarrow.*",
-  "pydap.*",
-  "rioxarray.*",
-  "seaborn.*",
-  "setuptools",
-  "sparse.*",
-  "toolz.*",
-  "virtualizarr.*",
-  "xarray_plotly.*",
-  "xrspatial.*",
-  "xvec.*",
-  "zarr.*",
-  "numpy.exceptions.*", # remove once support for `numpy<2.0` has been dropped
-  "array_api_strict.*",
-]
-
-# pint>=0.26's annotations send mypy into infinite recursion (segfault / RecursionError)
-# when optype is installed, so don't analyse pint at all.
-# Fixed upstream in https://github.com/python/mypy/pull/22036; remove this override
-# once we require mypy > 2.3.1.
-[[tool.mypy.overrides]]
-follow_imports = "skip"
-module = ["pint.*"]
-
-# Gradually we want to add more modules to this list, ratcheting up our total
-# coverage. Once a module is here, functions are checked by mypy regardless of
-# whether they have type annotations. It would be especially useful to have test
-# files listed here, because without them being checked, we don't have a great
-# way of testing our annotations.
-[[tool.mypy.overrides]]
-check_untyped_defs = true
-module = [
-  "xarray.backends.scipy_",
-  "xarray.core.accessor_dt",
-  "xarray.core.accessor_str",
-  "xarray.structure.alignment",
-  "xarray.computation.*",
-  "xarray.indexes.*",
-  "xarray.tests.*",
-]
-
-# Use strict = true whenever namedarray has become standalone. In the meantime
-# don't forget to add all new files related to namedarray here:
-# ref: https://mypy.readthedocs.io/en/stable/existing_code.html#introduce-stricter-options
-[[tool.mypy.overrides]]
-# Start off with these
-warn_unused_ignores = true
-
-# Getting these passing should be easy
-strict_concatenate = true
-strict_equality = true
-
-# Strongly recommend enabling this one as soon as you can
-check_untyped_defs = true
-
-# These shouldn't be too much additional work, but may be tricky to
-# get passing if you use a lot of untyped libraries
-disallow_any_generics = true
-disallow_subclassing_any = true
-disallow_untyped_decorators = true
-
-# These next few are various gradations of forcing use of type annotations
-disallow_incomplete_defs = true
-disallow_untyped_calls = true
-disallow_untyped_defs = true
-
-# This one isn't too hard to get passing, but return on investment is lower
-no_implicit_reexport = true
-
-# This one can be tricky to get passing if you use a lot of untyped libraries
-warn_return_any = true
-
-module = ["xarray.namedarray.*", "xarray.tests.test_namedarray"]
-
-# We disable pyright here for now, since including it means that all errors show
-# up in devs' VS Code, which then makes it more difficult to work with actual
-# errors. It overrides local VS Code settings so isn't escapable.
-
-# [tool.pyright]
-# defineConstant = {DEBUG = true}
-# # Enabling this means that developers who have disabled the warning locally —
-# # because not all dependencies are installable — are overridden
-# # reportMissingImports = true
-# reportMissingTypeStubs = false
-
-[tool.ruff]
-extend-exclude = ["doc", "_typed_ops.pyi"]
-
-[tool.ruff.lint]
-extend-select = [
-  "YTT",  # flake8-2020
-  "B",    # flake8-bugbear
-  "C4",   # flake8-comprehensions
-  "ISC",  # flake8-implicit-str-concat
-  "PIE",  # flake8-pie
-  "TID",  # flake8-tidy-imports (absolute imports)
-  "PYI",  # flake8-pyi
-  "SIM",  # flake8-simplify
-  "FLY",  # flynt
-  "I",    # isort
-  "PERF", # Perflint
-  "W",    # pycodestyle warnings
-  "PGH",  # pygrep-hooks
-  "PLC",  # Pylint Convention
-  "PLE",  # Pylint Errors
-  "PLR",  # Pylint Refactor
-  "PLW",  # Pylint Warnings
-  "UP",   # pyupgrade
-  "FURB", # refurb
-  "RUF",
-  "D",    # pydocstyle
-  "D212", # summary on the first line, not part of the numpy convention
-  "D402", # signature in the summary, not part of the numpy convention
-]
-# these preview rules only run in a separate pre-commit hook, keep their noqa comments
-external = ["D420", "DOC102", "DOC202", "DOC402"]
-extend-safe-fixes = [
-  "TID252", # absolute imports
-]
-ignore = [
-  "C40",     # unnecessary generator, comprehension, or literal
-  "D1",      # missing docstrings
-  "PIE790",  # unnecessary pass statement
-  "PYI019",  # use `Self` instead of custom TypeVar
-  "PYI041",  # use `float` instead of `int | float`
-  "SIM102",  # use a single `if` statement instead of nested `if` statements
-  "SIM108",  # use ternary operator instead of `if`-`else`-block
-  "SIM117",  # use a single `with` statement instead of nested `with` statements
-  "SIM118",  # use `key in dict` instead of `key in dict.keys()`
-  "SIM300",  # yoda condition detected
-  "PERF203", # try-except within a loop incurs performance overhead
-  "E402",    # module level import not at top of file
-  "E731",    # do not assign a lambda expression, use a def
-  "PLC0415", # `import` should be at the top-level of a file
-  "PLC0206", # extracting value from dictionary without calling `.items()`
-  "PLR091",  # too many arguments / branches / statements
-  "PLR2004", # magic value used in comparison
-  "PLW0603", # using the global statement to update is discouraged
-  "PLW0642", # reassigned `self` variable in instance method
-  "PLW1641", # object does not implement `__hash__` method
-  "PLW2901", # `for` loop variable overwritten by assignment target
-  "UP007",   # use X | Y for type annotations
-  "FURB105", # unnecessary empty string passed to `print`
-  "RUF001",  # string contains ambiguous unicode character
-  "RUF002",  # docstring contains ambiguous acute accent unicode character
-  "RUF003",  # comment contains ambiguous no-break space unicode character
-  "RUF005",  # consider unpacking operator instead of concatenation
-  "RUF012",  # mutable class attributes
-  # rules added to the default set in ruff 0.16
-  "BLE001", # blind `except Exception`: used on purpose, e.g. in print_versions
-  "DTZ001", # `datetime()` without `tzinfo`: xarray works with naive datetimes
-  "N999",   # invalid module name: `netCDF4_`
-  "S110",   # `try`-`except`-`pass`
-  "TRY002", # raising vanilla `Exception`
-  "TRY004", # prefer `TypeError`: switching would change the raised exceptions
-]
-
-[tool.ruff.lint.per-file-ignores]
-# don't enforce absolute imports
-"asv_bench/**" = ["TID252"]
-# comparison with itself in tests
-"xarray/tests/**" = ["PLR0124"]
-# looks like ruff bugs
-"xarray/core/_typed_ops.py" = ["PYI034"]
-"xarray/namedarray/_typing.py" = ["PYI018", "PYI046"]
-
-[tool.ruff.lint.pydocstyle]
-convention = "numpy"
-
-[tool.ruff.lint.pydoclint]
-# e.g. private generators like `_iter_parents` don't need a Yields section
-ignore-one-line-docstrings = true
-
-[tool.ruff.lint.isort]
-known-first-party = ["xarray"]
-
-[tool.ruff.lint.flake8-tidy-imports]
-# Disallow all relative imports.
-ban-relative-imports = "all"
-[tool.ruff.lint.flake8-tidy-imports.banned-api]
-"pandas.api.types.is_extension_array_dtype".msg = "Use xarray.core.utils.is_allowed_extension_array{_dtype} instead.  Only use the banend API if the incoming data has already been sanitized by xarray"
-
-[tool.pytest.ini_options]
-asyncio_default_fixture_loop_scope = "function"
-addopts = [
-  "--strict-config",
-  "--strict-markers",
-]
-
-# We want to forbid warnings from within xarray in our tests — instead we should
-# fix our own code, or mark the test itself as expecting a warning. So this:
-# - Converts any warning from xarray into an error
-# - Allows some warnings ("default") which the test suite currently raises,
-#   since it wasn't practical to fix them all before merging this config. The
-#   warnings are reported in CI (since it uses `default`, not `ignore`).
-#
-# Over time, we can remove these rules allowing warnings. A valued contribution
-# is removing a line, seeing what breaks, and then fixing the library code or
-# tests so that it doesn't raise warnings.
-#
-# There are some instance where we'll want to add to these rules:
-# - While we only raise errors on warnings from within xarray, a dependency can
-#   raise a warning with a stacklevel such that it's interpreted to be raised
-#   from xarray and this will mistakenly convert it to an error. If that
-#   happens, please feel free to add a rule switching it to `default` here, and
-#   disabling the error.
-# - If these settings get in the way of making progress, it's also acceptable to
-#   temporarily add additional `default` rules.
-# - But we should only add `ignore` rules if we're confident that we'll never
-#   need to address a warning.
-
-filterwarnings = [
-  "error:::xarray.*",
-  # Zarr 2 V3 implementation
-  "default:Zarr-Python is not in alignment with the final V3 specification",
-  # raised by zarr < 3.1 for vlen-utf8, consolidated metadata, U1 dtype
-  "ignore:.* is currently not part .* the Zarr (version|format) 3 specification.:UserWarning",
-  # Zarr V3 data type specifications warnings - very repetitive
-  "ignore:The data type .* does not have a Zarr V3 specification",
-  "ignore:Consolidated metadata is currently not part",
-  # raised by `numpy` for code in `netcdf4-python`. Not scoped to a module
-  # because warnings re-emitted by `pytest.warns` lose their module.
-  "ignore:Setting the shape on a NumPy array has been deprecated in NumPy 2.5.:DeprecationWarning",
-  # raised by `pyarrow` for `pandas` ranking arrow-backed strings
-  "ignore:Specifying null_placement in RankOptions is deprecated:FutureWarning:pyarrow",
-  # raised by `numpy` for `np.datetime64("NaT")` in `flox`
-  "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning:flox",
-  # raised by `numpy` for code in `netcdf4-python` < 1.7 when indexing with empty arrays
-  "ignore:The truth value of an empty array is ambiguous:DeprecationWarning:netCDF4",
-  # TODO: remove once we know how to deal with a changed signature in protocols
-  "default:::xarray.tests.test_strategies",
-]
-
-log_cli_level = "INFO"
-markers = [
-  "flaky: flaky tests",
-  "mypy: type annotation tests",
-  "network: tests requiring a network connection",
-  "slow: slow tests",
-  "slow_hypothesis: slow hypothesis tests",
-]
-minversion = "7"
-python_files = ["test_*.py"]
-testpaths = ["xarray/tests", "properties"]
-
-[tool.aliases]
-test = "pytest"
-
-[tool.repo-review]
-ignore = [
-  "PP308", # This option creates a large amount of log lines.
-]
-
-[tool.typos]
-
-[tool.typos.default]
-extend-ignore-identifiers-re = [
-  # Variable names
-  "nd_.*",
-  ".*_nd",
-  "ba_.*",
-  ".*_ba",
-  "ser_.*",
-  ".*_ser",
-  # Function/class names
-  "NDArray.*",
-  ".*NDArray.*",
-]
-
-[tool.typos.default.extend-words]
-# NumPy function names
-arange = "arange"
-ond = "ond"
-aso = "aso"
-
-# Technical terms
-nd = "nd"
-nin = "nin"
-nclusive = "nclusive"   # part of "inclusive" in error messages
-writeable = "writeable"
-
-# Variable names
-ba = "ba"
-ser = "ser"
-fo = "fo"
-iy = "iy"
-vart = "vart"
-ede = "ede"
-WRITEABLE = "WRITEABLE"
-
-# Organization/Institution names
-Stichting = "Stichting"
-Mathematisch = "Mathematisch"
-
-# People's names
-Soler = "Soler"
-Bruning = "Bruning"
-Tung = "Tung"
-Claus = "Claus"
-Celles = "Celles"
-slowy = "slowy"
-Commun = "Commun"
-Noice = "Noice"
-Hax = "Hax"
-Yau = "Yau"
-whn = "whn"
-Som = "Som"
-
-# Tests
-Ome = "Ome"
-SUR = "SUR"
-Tio = "Tio"
-Ono = "Ono"
-abl = "abl"
-
-# Technical terms
-splitted = "splitted"
-childs = "childs"
-cutted = "cutted"
-LOCA = "LOCA"
-SLEP = "SLEP"
-
-[tool.typos.type.jupyter]
-extend-ignore-re = ["\"id\": \".*\""]
+W3Byb2plY3RdCmF1dGhvcnMgPSBbeyBuYW1lID0gInhhcnJheSBEZXZlbG9wZXJzIiwgZW1haWwg
+PSAieGFycmF5QGdvb2dsZWdyb3Vwcy5jb20iIH1dCmNsYXNzaWZpZXJzID0gWwogICJEZXZlbG9w
+bWVudCBTdGF0dXMgOjogNSAtIFByb2R1Y3Rpb24vU3RhYmxlIiwKICAiT3BlcmF0aW5nIFN5c3Rl
+bSA6OiBPUyBJbmRlcGVuZGVudCIsCiAgIkludGVuZGVkIEF1ZGllbmNlIDo6IFNjaWVuY2UvUmVz
+ZWFyY2giLAogICJQcm9ncmFtbWluZyBMYW5ndWFnZSA6OiBQeXRob24iLAogICJQcm9ncmFtbWlu
+ZyBMYW5ndWFnZSA6OiBQeXRob24gOjogMyIsCiAgIlByb2dyYW1taW5nIExhbmd1YWdlIDo6IFB5
+dGhvbiA6OiAzLjEyIiwKICAiUHJvZ3JhbW1pbmcgTGFuZ3VhZ2UgOjogUHl0aG9uIDo6IDMuMTMi
+LAogICJQcm9ncmFtbWluZyBMYW5ndWFnZSA6OiBQeXRob24gOjogMy4xNCIsCiAgIlByb2dyYW1t
+aW5nIExhbmd1YWdlIDo6IFB5dGhvbiA6OiAzLjE1IiwKICAiVG9waWMgOjogU2NpZW50aWZpYy9F
+bmdpbmVlcmluZyIsCl0KZGVzY3JpcHRpb24gPSAiTi1EIGxhYmVsZWQgYXJyYXlzIGFuZCBkYXRh
+c2V0cyBpbiBQeXRob24iCmR5bmFtaWMgPSBbInZlcnNpb24iXQpsaWNlbnNlID0gIkFwYWNoZS0y
+LjAiCm5hbWUgPSAiY2xpbWF0ZWdyaWQtZXUiCnJlYWRtZSA9ICJSRUFETUUubWQiCnJlcXVpcmVz
+LXB5dGhvbiA9ICI+PTMuMTIiCgpkZXBlbmRlbmNpZXMgPSBbIm51bXB5Pj0yLjIiLCAicGFja2Fn
+aW5nPj0yNS4wIiwgInBhbmRhcz49Mi4zIl0KCiMgV2UgZG9uJ3QgZW5jb2RlIG1pbmltdW0gcmVx
+dWlyZW1lbnRzIGhlcmUgKHRob3VnaCBpZiB3ZSBjYW4gd3JpdGUgYSBzY3JpcHQgdG8KIyBnZW5l
+cmF0ZSB0aGUgdGV4dCBmcm9tIGBtaW5fZGVwc19jaGVjay5weWAsIHRoYXQncyB3ZWxjb21lLi4u
+KS4gV2UgZG8gYWRkCiMgYG51bWJhPj0wLjU0YCBoZXJlIGJlY2F1c2Ugb2YgaHR0cHM6Ly9naXRo
+dWIuY29tL2FzdHJhbC1zaC91di9pc3N1ZXMvNzg4MTsKIyBub3RlIHRoYXQgaXQncyBub3QgYSBk
+aXJlY3QgZGVwZW5kZW5jeSBvZiB4YXJyYXkuCgpbcHJvamVjdC5vcHRpb25hbC1kZXBlbmRlbmNp
+ZXNdCmFjY2VsID0gWwogICJzY2lweT49MS4xNiIsCiAgImJvdHRsZW5lY2siLAogICJudW1iYWdn
+Pj0wLjksIT0wLjkuNSIsICMgMC45LjUgYnJlYWtzIGRhc2suYXJyYXkubmFubWVkaWFuCiAgIm51
+bWJhPj0wLjYyIiwgICAgICAgICAgIyBudW1iYSAwLjYyIGFkZGVkIHN1cHBvcnQgZm9yIG51bXB5
+IDIuMwogICJmbG94Pj0wLjEwIiwKICAib3B0X2VpbnN1bSIsCl0KY29tcGxldGUgPSBbInhhcnJh
+eVthY2NlbCxldGMsaW8scGFyYWxsZWwsdml6XSJdCmlvID0gWwogICJuZXRDREY0Pj0xLjcuMCIs
+CiAgIyBoNW5ldGNkZiAxLjguMCBpbnRyb2R1Y2VkIGEgZmV3IGNvbXBhdGliaWxpdHkgZmVhdHVy
+ZXMgd2l0aCBuZXRjZGY0CiAgIyBodHRwczovL2dpdGh1Yi5jb20vcHlkYXRhL3hhcnJheS9pc3N1
+ZXMvMTA2NTcjaXNzdWVjb21tZW50LTM3MTEwOTU5ODYKICAiaDVuZXRjZGZbaDVweV0+PTEuOC4w
+IiwKICAicHlkYXAiLAogICJzY2lweT49MS4xNiIsCiAgInphcnI+PTMuMSIsCiAgImZzc3BlYyIs
+CiAgImNmdGltZSIsCiAgInBvb2NoIiwKXQphcnJvdyA9IFsicHlhcnJvdyJdCmV0YyA9IFsic3Bh
+cnNlPj0wLjE3Il0KcGFyYWxsZWwgPSBbImRhc2tbY29tcGxldGVdIl0Kdml6ID0gWyJjYXJ0b3B5
+Pj0wLjI1IiwgIm1hdHBsb3RsaWI+PTMuMTAiLCAibmMtdGltZS1heGlzIiwgInNlYWJvcm4iXQp0
+eXBlcyA9IFsKICAicGFuZGFzLXN0dWJzIiwKICAic2NpcHktc3R1YnMiLAogICJ0eXBlcy1jb2xv
+cmFtYSIsCiAgInR5cGVzLWRlY29yYXRvciIsCiAgInR5cGVzLWRlZnVzZWR4bWwiLAogICJ0eXBl
+cy1kb2N1dGlscyIsCiAgInR5cGVzLWdldmVudCIsCiAgInR5cGVzLW5ldHdvcmt4IiwKICAidHlw
+ZXMtb3BlbnB5eGwiLAogICJ0eXBlcy1wZXhwZWN0IiwKICAidHlwZXMtcHN1dGlsIiwKICAidHlw
+ZXMtcHljdXJsIiwKICAidHlwZXMtUHlnbWVudHMiLAogICJ0eXBlcy1weXNvY2tzIiwKICAidHlw
+ZXMtcHl0aG9uLWRhdGV1dGlsIiwKICAidHlwZXMtcHl0eiIsCiAgInR5cGVzLVB5WUFNTCIsCiAg
+InR5cGVzLXJlcXVlc3RzIiwKICAidHlwZXMtc2V0dXB0b29scyIsCiAgInR5cGVzLXhscmQiLApd
+CgpbZGVwZW5kZW5jeS1ncm91cHNdCmRldiA9IFsKICAiaHlwb3RoZXNpcyIsCiAgImppbmphMiIs
+CiAgIm15cHk9PTIuNC4xIiwKICAicHJlLWNvbW1pdCIsCiAgInB5dGVzdCIsCiAgInB5dGVzdC1j
+b3YiLAogICJweXRlc3QtZW52IiwKICAicHl0ZXN0LW15cHktcGx1Z2lucz49NC4wLjAiLAogICJw
+eXRlc3QtdGltZW91dCIsCiAgInB5dGVzdC14ZGlzdCIsCiAgInB5dGVzdC1hc3luY2lvIiwKICAi
+cHl0eiIsCiAgInJ1ZmY+PTAuMTUuMCIsCiAgInNwaGlueCIsCiAgInNwaGlueF9hdXRvc3VtbWFy
+eV9hY2Nlc3NvcnMiLAogICJ4YXJyYXlbY29tcGxldGUsdHlwZXNdIiwKXQoKW3Byb2plY3QudXJs
+c10KRG9jdW1lbnRhdGlvbiA9ICJodHRwczovL2RvY3MueGFycmF5LmRldiIKU2NpUHkyMDE1LXRh
+bGsgPSAiaHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2g/dj1YMHBBaEpneVN4ayIKaG9tZXBh
+Z2UgPSAiaHR0cHM6Ly94YXJyYXkuZGV2LyIKaXNzdWUtdHJhY2tlciA9ICJodHRwczovL2dpdGh1
+Yi5jb20vcHlkYXRhL3hhcnJheS9pc3N1ZXMiCnNvdXJjZS1jb2RlID0gImh0dHBzOi8vZ2l0aHVi
+LmNvbS9weWRhdGEveGFycmF5IgoKW3Byb2plY3QuZW50cnktcG9pbnRzLiJ4YXJyYXkuY2h1bmtt
+YW5hZ2VycyJdCmRhc2sgPSAieGFycmF5Lm5hbWVkYXJyYXkuZGFza21hbmFnZXI6RGFza01hbmFn
+ZXIiCgpbYnVpbGQtc3lzdGVtXQpidWlsZC1iYWNrZW5kID0gInNldHVwdG9vbHMuYnVpbGRfbWV0
+YSIKcmVxdWlyZXMgPSBbInNldHVwdG9vbHM+PTgwIiwgInNldHVwdG9vbHMtc2NtPj0xMCIsICJ2
+Y3NfdmVyc2lvbmluZyJdCgpbdG9vbC5zZXR1cHRvb2xzLnBhY2thZ2VzLmZpbmRdCmluY2x1ZGUg
+PSBbInhhcnJheSoiXQoKW3Rvb2wudmNzLXZlcnNpb25pbmddCmZhbGxiYWNrX3ZlcnNpb24gPSAi
+OTk5OSIKClt0b29sLmNvdmVyYWdlLnJ1bl0Kb21pdCA9IFsKICAiKi94YXJyYXkvdGVzdHMvKiIs
+CiAgIioveGFycmF5L2NvbXBhdC9kYXNrX2FycmF5X2NvbXBhdC5weSIsCiAgIioveGFycmF5L2Nv
+bXBhdC9wZGNvbXBhdC5weSIsCiAgIioveGFycmF5L25hbWVkYXJyYXkvcHljb21wYXQucHkiLAog
+ICIqL3hhcnJheS9jb3JlL3R5cGVzLnB5IiwKICAiKi94YXJyYXkvdXRpbC9nZW5lcmF0ZV8qLnB5
+IiwKXQpzb3VyY2UgPSBbInhhcnJheSJdCgpbdG9vbC5jb3ZlcmFnZS5yZXBvcnRdCmV4Y2x1ZGVf
+bGluZXMgPSBbInByYWdtYTogbm8gY292ZXIiLCAiaWYgVFlQRV9DSEVDS0lORyJdCgpbdG9vbC5t
+eXB5XQplbmFibGVfZXJyb3JfY29kZSA9IFsiaWdub3JlLXdpdGhvdXQtY29kZSIsICJyZWR1bmRh
+bnQtc2VsZiIsICJyZWR1bmRhbnQtZXhwciJdCmV4Y2x1ZGUgPSBbJ2J1aWxkJywgJ3hhcnJheS91
+dGlsL2dlbmVyYXRlXy4qXC5weSddCmZpbGVzID0gInhhcnJheSIKc2hvd19lcnJvcl9jb250ZXh0
+ID0gdHJ1ZQp3YXJuX3JlZHVuZGFudF9jYXN0cyA9IHRydWUKd2Fybl91bnVzZWRfaWdub3JlcyA9
+IHRydWUKCiMgTXVjaCBvZiB0aGUgbnVtZXJpY2FsIGNvbXB1dGluZyBzdGFjayBkb2Vzbid0IGhh
+dmUgdHlwZSBhbm5vdGF0aW9ucyB5ZXQuCltbdG9vbC5teXB5Lm92ZXJyaWRlc11dCmlnbm9yZV9t
+aXNzaW5nX2ltcG9ydHMgPSB0cnVlCm1vZHVsZSA9IFsKICAiYm90dGxlbmVjay4qIiwKICAiY2Fy
+dG9weS4qIiwKICAiY2ZfdW5pdHMuKiIsCiAgImNmX3hhcnJheS4qIiwKICAiY2ZncmliLioiLAog
+ICJjZnRpbWUuKiIsCiAgImNsb3VkcGlja2xlLioiLAogICJjdWJlZC4qIiwKICAiY3VweS4qIiwK
+ICAiZnNzcGVjLioiLAogICJoNW5ldGNkZi4qIiwKICAiaDVweS4qIiwKICAiaHZwbG90LioiLAog
+ICJJUHl0aG9uLioiLAogICJpcmlzLioiLAogICJtZXRweS4qIiwKICAibXBsX3Rvb2xraXRzLioi
+LAogICJuY190aW1lX2F4aXMuKiIsCiAgIm5ldENERjQuKiIsCiAgIm51bWNvZGVjcy4qIiwKICAi
+b2RjLioiLAogICJvcHRfZWluc3VtLioiLAogICJwaW50LioiLAogICJwaW50X3hhcnJheS4qIiwK
+ICAicG9vY2guKiIsCiAgInBvbGFycy4qIiwKICAicHlhcnJvdy4qIiwKICAicHlkYXAuKiIsCiAg
+InJpb3hhcnJheS4qIiwKICAic2VhYm9ybi4qIiwKICAic2V0dXB0b29scyIsCiAgInNwYXJzZS4q
+IiwKICAidG9vbHouKiIsCiAgInZpcnR1YWxpemFyci4qIiwKICAieGFycmF5X3Bsb3RseS4qIiwK
+ICAieHJzcGF0aWFsLioiLAogICJ4dmVjLioiLAogICJ6YXJyLioiLAogICJudW1weS5leGNlcHRp
+b25zLioiLCAjIHJlbW92ZSBvbmNlIHN1cHBvcnQgZm9yIGBudW1weTwyLjBgIGhhcyBiZWVuIGRy
+b3BwZWQKICAiYXJyYXlfYXBpX3N0cmljdC4qIiwKXQoKIyBwaW50Pj0wLjI2J3MgYW5ub3RhdGlv
+bnMgc2VuZCBteXB5IGludG8gaW5maW5pdGUgcmVjdXJzaW9uIChzZWdmYXVsdCAvIFJlY3Vyc2lv
+bkVycm9yKQojIHdoZW4gb3B0eXBlIGlzIGluc3RhbGxlZCwgc28gZG9uJ3QgYW5hbHlzZSBwaW50
+IGF0IGFsbC4KIyBGaXhlZCB1cHN0cmVhbSBpbiBodHRwczovL2dpdGh1Yi5jb20vcHl0aG9uL215
+cHkvcHVsbC8yMjAzNjsgcmVtb3ZlIHRoaXMgb3ZlcnJpZGUKIyBvbmNlIHdlIHJlcXVpcmUgbXlw
+eSA+IDIuMy4xLgpbW3Rvb2wubXlweS5vdmVycmlkZXNdXQpmb2xsb3dfaW1wb3J0cyA9ICJza2lw
+Igptb2R1bGUgPSBbInBpbnQuKiJdCgojIEdyYWR1YWxseSB3ZSB3YW50IHRvIGFkZCBtb3JlIG1v
+ZHVsZXMgdG8gdGhpcyBsaXN0LCByYXRjaGV0aW5nIHVwIG91ciB0b3RhbAojIGNvdmVyYWdlLiBP
+bmNlIGEgbW9kdWxlIGlzIGhlcmUsIGZ1bmN0aW9ucyBhcmUgY2hlY2tlZCBieSBteXB5IHJlZ2Fy
+ZGxlc3Mgb2YKIyB3aGV0aGVyIHRoZXkgaGF2ZSB0eXBlIGFubm90YXRpb25zLiBJdCB3b3VsZCBi
+ZSBlc3BlY2lhbGx5IHVzZWZ1bCB0byBoYXZlIHRlc3QKIyBmaWxlcyBsaXN0ZWQgaGVyZSwgYmVj
+YXVzZSB3aXRob3V0IHRoZW0gYmVpbmcgY2hlY2tlZCwgd2UgZG9uJ3QgaGF2ZSBhIGdyZWF0CiMg
+d2F5IG9mIHRlc3Rpbmcgb3VyIGFubm90YXRpb25zLgpbW3Rvb2wubXlweS5vdmVycmlkZXNdXQpj
+aGVja191bnR5cGVkX2RlZnMgPSB0cnVlCm1vZHVsZSA9IFsKICAieGFycmF5LmJhY2tlbmRzLnNj
+aXB5XyIsCiAgInhhcnJheS5jb3JlLmFjY2Vzc29yX2R0IiwKICAieGFycmF5LmNvcmUuYWNjZXNz
+b3Jfc3RyIiwKICAieGFycmF5LnN0cnVjdHVyZS5hbGlnbm1lbnQiLAogICJ4YXJyYXkuY29tcHV0
+YXRpb24uKiIsCiAgInhhcnJheS5pbmRleGVzLioiLAogICJ4YXJyYXkudGVzdHMuKiIsCl0KCiMg
+VXNlIHN0cmljdCA9IHRydWUgd2hlbmV2ZXIgbmFtZWRhcnJheSBoYXMgYmVjb21lIHN0YW5kYWxv
+bmUuIEluIHRoZSBtZWFudGltZQojIGRvbid0IGZvcmdldCB0byBhZGQgYWxsIG5ldyBmaWxlcyBy
+ZWxhdGVkIHRvIG5hbWVkYXJyYXkgaGVyZToKIyByZWY6IGh0dHBzOi8vbXlweS5yZWFkdGhlZG9j
+cy5pby9lbi9zdGFibGUvZXhpc3RpbmdfY29kZS5odG1sI2ludHJvZHVjZS1zdHJpY3Rlci1vcHRp
+b25zCltbdG9vbC5teXB5Lm92ZXJyaWRlc11dCiMgU3RhcnQgb2ZmIHdpdGggdGhlc2UKd2Fybl91
+bnVzZWRfaWdub3JlcyA9IHRydWUKCiMgR2V0dGluZyB0aGVzZSBwYXNzaW5nIHNob3VsZCBiZSBl
+YXN5CnN0cmljdF9jb25jYXRlbmF0ZSA9IHRydWUKc3RyaWN0X2VxdWFsaXR5ID0gdHJ1ZQoKIyBT
+dHJvbmdseSByZWNvbW1lbmQgZW5hYmxpbmcgdGhpcyBvbmUgYXMgc29vbiBhcyB5b3UgY2FuCmNo
+ZWNrX3VudHlwZWRfZGVmcyA9IHRydWUKCiMgVGhlc2Ugc2hvdWxkbid0IGJlIHRvbyBtdWNoIGFk
+ZGl0aW9uYWwgd29yaywgYnV0IG1heSBiZSB0cmlja3kgdG8KIyBnZXQgcGFzc2luZyBpZiB5b3Ug
+dXNlIGEgbG90IG9mIHVudHlwZWQgbGlicmFyaWVzCmRpc2FsbG93X2FueV9nZW5lcmljcyA9IHRy
+dWUKZGlzYWxsb3dfc3ViY2xhc3NpbmdfYW55ID0gdHJ1ZQpkaXNhbGxvd191bnR5cGVkX2RlY29y
+YXRvcnMgPSB0cnVlCgojIFRoZXNlIG5leHQgZmV3IGFyZSB2YXJpb3VzIGdyYWRhdGlvbnMgb2Yg
+Zm9yY2luZyB1c2Ugb2YgdHlwZSBhbm5vdGF0aW9ucwpkaXNhbGxvd19pbmNvbXBsZXRlX2RlZnMg
+PSB0cnVlCmRpc2FsbG93X3VudHlwZWRfY2FsbHMgPSB0cnVlCmRpc2FsbG93X3VudHlwZWRfZGVm
+cyA9IHRydWUKCiMgVGhpcyBvbmUgaXNuJ3QgdG9vIGhhcmQgdG8gZ2V0IHBhc3NpbmcsIGJ1dCBy
+ZXR1cm4gb24gaW52ZXN0bWVudCBpcyBsb3dlcgpub19pbXBsaWNpdF9yZWV4cG9ydCA9IHRydWUK
+CiMgVGhpcyBvbmUgY2FuIGJlIHRyaWNreSB0byBnZXQgcGFzc2luZyBpZiB5b3UgdXNlIGEgbG90
+IG9mIHVudHlwZWQgbGlicmFyaWVzCndhcm5fcmV0dXJuX2FueSA9IHRydWUKCm1vZHVsZSA9IFsi
+eGFycmF5Lm5hbWVkYXJyYXkuKiIsICJ4YXJyYXkudGVzdHMudGVzdF9uYW1lZGFycmF5Il0KCiMg
+V2UgZGlzYWJsZSBweXJpZ2h0IGhlcmUgZm9yIG5vdywgc2luY2UgaW5jbHVkaW5nIGl0IG1lYW5z
+IHRoYXQgYWxsIGVycm9ycyBzaG93CiMgdXAgaW4gZGV2cycgVlMgQ29kZSwgd2hpY2ggdGhlbiBt
+YWtlcyBpdCBtb3JlIGRpZmZpY3VsdCB0byB3b3JrIHdpdGggYWN0dWFsCiMgZXJyb3JzLiBJdCBv
+dmVycmlkZXMgbG9jYWwgVlMgQ29kZSBzZXR0aW5ncyBzbyBpc24ndCBlc2NhcGFibGUuCgojIFt0
+b29sLnB5cmlnaHRdCiMgZGVmaW5lQ29uc3RhbnQgPSB7REVCVUcgPSB0cnVlfQojICMgRW5hYmxp
+bmcgdGhpcyBtZWFucyB0aGF0IGRldmVsb3BlcnMgd2hvIGhhdmUgZGlzYWJsZWQgdGhlIHdhcm5p
+bmcgbG9jYWxseSDigJQKIyAjIGJlY2F1c2Ugbm90IGFsbCBkZXBlbmRlbmNpZXMgYXJlIGluc3Rh
+bGxhYmxlIOKAlCBhcmUgb3ZlcnJpZGRlbgojICMgcmVwb3J0TWlzc2luZ0ltcG9ydHMgPSB0cnVl
+CiMgcmVwb3J0TWlzc2luZ1R5cGVTdHVicyA9IGZhbHNlCgpbdG9vbC5ydWZmXQpleHRlbmQtZXhj
+bHVkZSA9IFsiZG9jIiwgIl90eXBlZF9vcHMucHlpIl0KClt0b29sLnJ1ZmYubGludF0KZXh0ZW5k
+LXNlbGVjdCA9IFsKICAiWVRUIiwgICMgZmxha2U4LTIwMjAKICAiQiIsICAgICMgZmxha2U4LWJ1
+Z2JlYXIKICAiQzQiLCAgICMgZmxha2U4LWNvbXByZWhlbnNpb25zCiAgIklTQyIsICAjIGZsYWtl
+OC1pbXBsaWNpdC1zdHItY29uY2F0CiAgIlBJRSIsICAjIGZsYWtlOC1waWUKICAiVElEIiwgICMg
+Zmxha2U4LXRpZHktaW1wb3J0cyAoYWJzb2x1dGUgaW1wb3J0cykKICAiUFlJIiwgICMgZmxha2U4
+LXB5aQogICJTSU0iLCAgIyBmbGFrZTgtc2ltcGxpZnkKICAiRkxZIiwgICMgZmx5bnQKICAiSSIs
+ICAgICMgaXNvcnQKICAiUEVSRiIsICMgUGVyZmxpbnQKICAiVyIsICAgICMgcHljb2Rlc3R5bGUg
+d2FybmluZ3MKICAiUEdIIiwgICMgcHlncmVwLWhvb2tzCiAgIlBMQyIsICAjIFB5bGludCBDb252
+ZW50aW9uCiAgIlBMRSIsICAjIFB5bGludCBFcnJvcnMKICAiUExSIiwgICMgUHlsaW50IFJlZmFj
+dG9yCiAgIlBMVyIsICAjIFB5bGludCBXYXJuaW5ncwogICJVUCIsICAgIyBweXVwZ3JhZGUKICAi
+RlVSQiIsICMgcmVmdXJiCiAgIlJVRiIsCiAgIkQiLCAgICAjIHB5ZG9jc3R5bGUKICAiRDIxMiIs
+ICMgc3VtbWFyeSBvbiB0aGUgZmlyc3QgbGluZSwgbm90IHBhcnQgb2YgdGhlIG51bXB5IGNvbnZl
+bnRpb24KICAiRDQwMiIsICMgc2lnbmF0dXJlIGluIHRoZSBzdW1tYXJ5LCBub3QgcGFydCBvZiB0
+aGUgbnVtcHkgY29udmVudGlvbgpdCiMgdGhlc2UgcHJldmlldyBydWxlcyBvbmx5IHJ1biBpbiBh
+IHNlcGFyYXRlIHByZS1jb21taXQgaG9vaywga2VlcCB0aGVpciBub3FhIGNvbW1lbnRzCmV4dGVy
+bmFsID0gWyJENDIwIiwgIkRPQzEwMiIsICJET0MyMDIiLCAiRE9DNDAyIl0KZXh0ZW5kLXNhZmUt
+Zml4ZXMgPSBbCiAgIlRJRDI1MiIsICMgYWJzb2x1dGUgaW1wb3J0cwpdCmlnbm9yZSA9IFsKICAi
+QzQwIiwgICAgICMgdW5uZWNlc3NhcnkgZ2VuZXJhdG9yLCBjb21wcmVoZW5zaW9uLCBvciBsaXRl
+cmFsCiAgIkQxIiwgICAgICAjIG1pc3NpbmcgZG9jc3RyaW5ncwogICJQSUU3OTAiLCAgIyB1bm5l
+Y2Vzc2FyeSBwYXNzIHN0YXRlbWVudAogICJQWUkwMTkiLCAgIyB1c2UgYFNlbGZgIGluc3RlYWQg
+b2YgY3VzdG9tIFR5cGVWYXIKICAiUFlJMDQxIiwgICMgdXNlIGBmbG9hdGAgaW5zdGVhZCBvZiBg
+aW50IHwgZmxvYXRgCiAgIlNJTTEwMiIsICAjIHVzZSBhIHNpbmdsZSBgaWZgIHN0YXRlbWVudCBp
+bnN0ZWFkIG9mIG5lc3RlZCBgaWZgIHN0YXRlbWVudHMKICAiU0lNMTA4IiwgICMgdXNlIHRlcm5h
+cnkgb3BlcmF0b3IgaW5zdGVhZCBvZiBgaWZgLWBlbHNlYC1ibG9jawogICJTSU0xMTciLCAgIyB1
+c2UgYSBzaW5nbGUgYHdpdGhgIHN0YXRlbWVudCBpbnN0ZWFkIG9mIG5lc3RlZCBgd2l0aGAgc3Rh
+dGVtZW50cwogICJTSU0xMTgiLCAgIyB1c2UgYGtleSBpbiBkaWN0YCBpbnN0ZWFkIG9mIGBrZXkg
+aW4gZGljdC5rZXlzKClgCiAgIlNJTTMwMCIsICAjIHlvZGEgY29uZGl0aW9uIGRldGVjdGVkCiAg
+IlBFUkYyMDMiLCAjIHRyeS1leGNlcHQgd2l0aGluIGEgbG9vcCBpbmN1cnMgcGVyZm9ybWFuY2Ug
+b3ZlcmhlYWQKICAiRTQwMiIsICAgICMgbW9kdWxlIGxldmVsIGltcG9ydCBub3QgYXQgdG9wIG9m
+IGZpbGUKICAiRTczMSIsICAgICMgZG8gbm90IGFzc2lnbiBhIGxhbWJkYSBleHByZXNzaW9uLCB1
+c2UgYSBkZWYKICAiUExDMDQxNSIsICMgYGltcG9ydGAgc2hvdWxkIGJlIGF0IHRoZSB0b3AtbGV2
+ZWwgb2YgYSBmaWxlCiAgIlBMQzAyMDYiLCAjIGV4dHJhY3RpbmcgdmFsdWUgZnJvbSBkaWN0aW9u
+YXJ5IHdpdGhvdXQgY2FsbGluZyBgLml0ZW1zKClgCiAgIlBMUjA5MSIsICAjIHRvbyBtYW55IGFy
+Z3VtZW50cyAvIGJyYW5jaGVzIC8gc3RhdGVtZW50cwogICJQTFIyMDA0IiwgIyBtYWdpYyB2YWx1
+ZSB1c2VkIGluIGNvbXBhcmlzb24KICAiUExXMDYwMyIsICMgdXNpbmcgdGhlIGdsb2JhbCBzdGF0
+ZW1lbnQgdG8gdXBkYXRlIGlzIGRpc2NvdXJhZ2VkCiAgIlBMVzA2NDIiLCAjIHJlYXNzaWduZWQg
+YHNlbGZgIHZhcmlhYmxlIGluIGluc3RhbmNlIG1ldGhvZAogICJQTFcxNjQxIiwgIyBvYmplY3Qg
+ZG9lcyBub3QgaW1wbGVtZW50IGBfX2hhc2hfX2AgbWV0aG9kCiAgIlBMVzI5MDEiLCAjIGBmb3Jg
+IGxvb3AgdmFyaWFibGUgb3ZlcndyaXR0ZW4gYnkgYXNzaWdubWVudCB0YXJnZXQKICAiVVAwMDci
+LCAgICMgdXNlIFggfCBZIGZvciB0eXBlIGFubm90YXRpb25zCiAgIkZVUkIxMDUiLCAjIHVubmVj
+ZXNzYXJ5IGVtcHR5IHN0cmluZyBwYXNzZWQgdG8gYHByaW50YAogICJSVUYwMDEiLCAgIyBzdHJp
+bmcgY29udGFpbnMgYW1iaWd1b3VzIHVuaWNvZGUgY2hhcmFjdGVyCiAgIlJVRjAwMiIsICAjIGRv
+Y3N0cmluZyBjb250YWlucyBhbWJpZ3VvdXMgYWN1dGUgYWNjZW50IHVuaWNvZGUgY2hhcmFjdGVy
+CiAgIlJVRjAwMyIsICAjIGNvbW1lbnQgY29udGFpbnMgYW1iaWd1b3VzIG5vLWJyZWFrIHNwYWNl
+IHVuaWNvZGUgY2hhcmFjdGVyCiAgIlJVRjAwNSIsICAjIGNvbnNpZGVyIHVucGFja2luZyBvcGVy
+YXRvciBpbnN0ZWFkIG9mIGNvbmNhdGVuYXRpb24KICAiUlVGMDEyIiwgICMgbXV0YWJsZSBjbGFz
+cyBhdHRyaWJ1dGVzCiAgIyBydWxlcyBhZGRlZCB0byB0aGUgZGVmYXVsdCBzZXQgaW4gcnVmZiAw
+LjE2CiAgIkJMRTAwMSIsICMgYmxpbmQgYGV4Y2VwdCBFeGNlcHRpb25gOiB1c2VkIG9uIHB1cnBv
+c2UsIGUuZy4gaW4gcHJpbnRfdmVyc2lvbnMKICAiRFRaMDAxIiwgIyBgZGF0ZXRpbWUoKWAgd2l0
+aG91dCBgdHppbmZvYDogeGFycmF5IHdvcmtzIHdpdGggbmFpdmUgZGF0ZXRpbWVzCiAgIk45OTki
+LCAgICMgaW52YWxpZCBtb2R1bGUgbmFtZTogYG5ldENERjRfYAogICJTMTEwIiwgICAjIGB0cnlg
+LWBleGNlcHRgLWBwYXNzYAogICJUUlkwMDIiLCAjIHJhaXNpbmcgdmFuaWxsYSBgRXhjZXB0aW9u
+YAogICJUUlkwMDQiLCAjIHByZWZlciBgVHlwZUVycm9yYDogc3dpdGNoaW5nIHdvdWxkIGNoYW5n
+ZSB0aGUgcmFpc2VkIGV4Y2VwdGlvbnMKXQoKW3Rvb2wucnVmZi5saW50LnBlci1maWxlLWlnbm9y
+ZXNdCiMgZG9uJ3QgZW5mb3JjZSBhYnNvbHV0ZSBpbXBvcnRzCiJhc3ZfYmVuY2gvKioiID0gWyJU
+SUQyNTIiXQojIGNvbXBhcmlzb24gd2l0aCBpdHNlbGYgaW4gdGVzdHMKInhhcnJheS90ZXN0cy8q
+KiIgPSBbIlBMUjAxMjQiXQojIGxvb2tzIGxpa2UgcnVmZiBidWdzCiJ4YXJyYXkvY29yZS9fdHlw
+ZWRfb3BzLnB5IiA9IFsiUFlJMDM0Il0KInhhcnJheS9uYW1lZGFycmF5L190eXBpbmcucHkiID0g
+WyJQWUkwMTgiLCAiUFlJMDQ2Il0KClt0b29sLnJ1ZmYubGludC5weWRvY3N0eWxlXQpjb252ZW50
+aW9uID0gIm51bXB5IgoKW3Rvb2wucnVmZi5saW50LnB5ZG9jbGludF0KIyBlLmcuIHByaXZhdGUg
+Z2VuZXJhdG9ycyBsaWtlIGBfaXRlcl9wYXJlbnRzYCBkb24ndCBuZWVkIGEgWWllbGRzIHNlY3Rp
+b24KaWdub3JlLW9uZS1saW5lLWRvY3N0cmluZ3MgPSB0cnVlCgpbdG9vbC5ydWZmLmxpbnQuaXNv
+cnRdCmtub3duLWZpcnN0LXBhcnR5ID0gWyJ4YXJyYXkiXQoKW3Rvb2wucnVmZi5saW50LmZsYWtl
+OC10aWR5LWltcG9ydHNdCiMgRGlzYWxsb3cgYWxsIHJlbGF0aXZlIGltcG9ydHMuCmJhbi1yZWxh
+dGl2ZS1pbXBvcnRzID0gImFsbCIKW3Rvb2wucnVmZi5saW50LmZsYWtlOC10aWR5LWltcG9ydHMu
+YmFubmVkLWFwaV0KInBhbmRhcy5hcGkudHlwZXMuaXNfZXh0ZW5zaW9uX2FycmF5X2R0eXBlIi5t
+c2cgPSAiVXNlIHhhcnJheS5jb3JlLnV0aWxzLmlzX2FsbG93ZWRfZXh0ZW5zaW9uX2FycmF5e19k
+dHlwZX0gaW5zdGVhZC4gIE9ubHkgdXNlIHRoZSBiYW5lbmQgQVBJIGlmIHRoZSBpbmNvbWluZyBk
+YXRhIGhhcyBhbHJlYWR5IGJlZW4gc2FuaXRpemVkIGJ5IHhhcnJheSIKClt0b29sLnB5dGVzdC5p
+bmlfb3B0aW9uc10KYXN5bmNpb19kZWZhdWx0X2ZpeHR1cmVfbG9vcF9zY29wZSA9ICJmdW5jdGlv
+biIKYWRkb3B0cyA9IFsKICAiLS1zdHJpY3QtY29uZmlnIiwKICAiLS1zdHJpY3QtbWFya2VycyIs
+Cl0KCiMgV2Ugd2FudCB0byBmb3JiaWQgd2FybmluZ3MgZnJvbSB3aXRoaW4geGFycmF5IGluIG91
+ciB0ZXN0cyDigJQgaW5zdGVhZCB3ZSBzaG91bGQKIyBmaXggb3VyIG93biBjb2RlLCBvciBtYXJr
+IHRoZSB0ZXN0IGl0c2VsZiBhcyBleHBlY3RpbmcgYSB3YXJuaW5nLiBTbyB0aGlzOgojIC0gQ29u
+dmVydHMgYW55IHdhcm5pbmcgZnJvbSB4YXJyYXkgaW50byBhbiBlcnJvcgojIC0gQWxsb3dzIHNv
+bWUgd2FybmluZ3MgKCJkZWZhdWx0Iikgd2hpY2ggdGhlIHRlc3Qgc3VpdGUgY3VycmVudGx5IHJh
+aXNlcywKIyAgIHNpbmNlIGl0IHdhc24ndCBwcmFjdGljYWwgdG8gZml4IHRoZW0gYWxsIGJlZm9y
+ZSBtZXJnaW5nIHRoaXMgY29uZmlnLiBUaGUKIyAgIHdhcm5pbmdzIGFyZSByZXBvcnRlZCBpbiBD
+SSAoc2luY2UgaXQgdXNlcyBgZGVmYXVsdGAsIG5vdCBgaWdub3JlYCkuCiMKIyBPdmVyIHRpbWUs
+IHdlIGNhbiByZW1vdmUgdGhlc2UgcnVsZXMgYWxsb3dpbmcgd2FybmluZ3MuIEEgdmFsdWVkIGNv
+bnRyaWJ1dGlvbgojIGlzIHJlbW92aW5nIGEgbGluZSwgc2VlaW5nIHdoYXQgYnJlYWtzLCBhbmQg
+dGhlbiBmaXhpbmcgdGhlIGxpYnJhcnkgY29kZSBvcgojIHRlc3RzIHNvIHRoYXQgaXQgZG9lc24n
+dCByYWlzZSB3YXJuaW5ncy4KIwojIFRoZXJlIGFyZSBzb21lIGluc3RhbmNlIHdoZXJlIHdlJ2xs
+IHdhbnQgdG8gYWRkIHRvIHRoZXNlIHJ1bGVzOgojIC0gV2hpbGUgd2Ugb25seSByYWlzZSBlcnJv
+cnMgb24gd2FybmluZ3MgZnJvbSB3aXRoaW4geGFycmF5LCBhIGRlcGVuZGVuY3kgY2FuCiMgICBy
+YWlzZSBhIHdhcm5pbmcgd2l0aCBhIHN0YWNrbGV2ZWwgc3VjaCB0aGF0IGl0J3MgaW50ZXJwcmV0
+ZWQgdG8gYmUgcmFpc2VkCiMgICBmcm9tIHhhcnJheSBhbmQgdGhpcyB3aWxsIG1pc3Rha2VubHkg
+Y29udmVydCBpdCB0byBhbiBlcnJvci4gSWYgdGhhdAojICAgaGFwcGVucywgcGxlYXNlIGZlZWwg
+ZnJlZSB0byBhZGQgYSBydWxlIHN3aXRjaGluZyBpdCB0byBgZGVmYXVsdGAgaGVyZSwgYW5kCiMg
+ICBkaXNhYmxpbmcgdGhlIGVycm9yLgojIC0gSWYgdGhlc2Ugc2V0dGluZ3MgZ2V0IGluIHRoZSB3
+YXkgb2YgbWFraW5nIHByb2dyZXNzLCBpdCdzIGFsc28gYWNjZXB0YWJsZSB0bwojICAgdGVtcG9y
+YXJpbHkgYWRkIGFkZGl0aW9uYWwgYGRlZmF1bHRgIHJ1bGVzLgojIC0gQnV0IHdlIHNob3VsZCBv
+bmx5IGFkZCBgaWdub3JlYCBydWxlcyBpZiB3ZSdyZSBjb25maWRlbnQgdGhhdCB3ZSdsbCBuZXZl
+cgojICAgbmVlZCB0byBhZGRyZXNzIGEgd2FybmluZy4KCmZpbHRlcndhcm5pbmdzID0gWwogICJl
+cnJvcjo6OnhhcnJheS4qIiwKICAjIFphcnIgMiBWMyBpbXBsZW1lbnRhdGlvbgogICJkZWZhdWx0
+OlphcnItUHl0aG9uIGlzIG5vdCBpbiBhbGlnbm1lbnQgd2l0aCB0aGUgZmluYWwgVjMgc3BlY2lm
+aWNhdGlvbiIsCiAgIyByYWlzZWQgYnkgemFyciA8IDMuMSBmb3Igdmxlbi11dGY4LCBjb25zb2xp
+ZGF0ZWQgbWV0YWRhdGEsIFUxIGR0eXBlCiAgImlnbm9yZTouKiBpcyBjdXJyZW50bHkgbm90IHBh
+cnQgLiogdGhlIFphcnIgKHZlcnNpb258Zm9ybWF0KSAzIHNwZWNpZmljYXRpb24uOlVzZXJXYXJu
+aW5nIiwKICAjIFphcnIgVjMgZGF0YSB0eXBlIHNwZWNpZmljYXRpb25zIHdhcm5pbmdzIC0gdmVy
+eSByZXBldGl0aXZlCiAgImlnbm9yZTpUaGUgZGF0YSB0eXBlIC4qIGRvZXMgbm90IGhhdmUgYSBa
+YXJyIFYzIHNwZWNpZmljYXRpb24iLAogICJpZ25vcmU6Q29uc29saWRhdGVkIG1ldGFkYXRhIGlz
+IGN1cnJlbnRseSBub3QgcGFydCIsCiAgIyByYWlzZWQgYnkgYG51bXB5YCBmb3IgY29kZSBpbiBg
+bmV0Y2RmNC1weXRob25gLiBOb3Qgc2NvcGVkIHRvIGEgbW9kdWxlCiAgIyBiZWNhdXNlIHdhcm5p
+bmdzIHJlLWVtaXR0ZWQgYnkgYHB5dGVzdC53YXJuc2AgbG9zZSB0aGVpciBtb2R1bGUuCiAgImln
+bm9yZTpTZXR0aW5nIHRoZSBzaGFwZSBvbiBhIE51bVB5IGFycmF5IGhhcyBiZWVuIGRlcHJlY2F0
+ZWQgaW4gTnVtUHkgMi41LjpEZXByZWNhdGlvbldhcm5pbmciLAogICMgcmFpc2VkIGJ5IGBweWFy
+cm93YCBmb3IgYHBhbmRhc2AgcmFua2luZyBhcnJvdy1iYWNrZWQgc3RyaW5ncwogICJpZ25vcmU6
+U3BlY2lmeWluZyBudWxsX3BsYWNlbWVudCBpbiBSYW5rT3B0aW9ucyBpcyBkZXByZWNhdGVkOkZ1
+dHVyZVdhcm5pbmc6cHlhcnJvdyIsCiAgIyByYWlzZWQgYnkgYG51bXB5YCBmb3IgYG5wLmRhdGV0
+aW1lNjQoIk5hVCIpYCBpbiBgZmxveGAKICAiaWdub3JlOlRoZSAnZ2VuZXJpYycgdW5pdCBmb3Ig
+TnVtUHkgdGltZWRlbHRhIGlzIGRlcHJlY2F0ZWQ6RGVwcmVjYXRpb25XYXJuaW5nOmZsb3giLAog
+ICMgcmFpc2VkIGJ5IGBudW1weWAgZm9yIGNvZGUgaW4gYG5ldGNkZjQtcHl0aG9uYCA8IDEuNyB3
+aGVuIGluZGV4aW5nIHdpdGggZW1wdHkgYXJyYXlzCiAgImlnbm9yZTpUaGUgdHJ1dGggdmFsdWUg
+b2YgYW4gZW1wdHkgYXJyYXkgaXMgYW1iaWd1b3VzOkRlcHJlY2F0aW9uV2FybmluZzpuZXRDREY0
+IiwKICAjIFRPRE86IHJlbW92ZSBvbmNlIHdlIGtub3cgaG93IHRvIGRlYWwgd2l0aCBhIGNoYW5n
+ZWQgc2lnbmF0dXJlIGluIHByb3RvY29scwogICJkZWZhdWx0Ojo6eGFycmF5LnRlc3RzLnRlc3Rf
+c3RyYXRlZ2llcyIsCl0KCmxvZ19jbGlfbGV2ZWwgPSAiSU5GTyIKbWFya2VycyA9IFsKICAiZmxh
+a3k6IGZsYWt5IHRlc3RzIiwKICAibXlweTogdHlwZSBhbm5vdGF0aW9uIHRlc3RzIiwKICAibmV0
+d29yazogdGVzdHMgcmVxdWlyaW5nIGEgbmV0d29yayBjb25uZWN0aW9uIiwKICAic2xvdzogc2xv
+dyB0ZXN0cyIsCiAgInNsb3dfaHlwb3RoZXNpczogc2xvdyBoeXBvdGhlc2lzIHRlc3RzIiwKXQpt
+aW52ZXJzaW9uID0gIjciCnB5dGhvbl9maWxlcyA9IFsidGVzdF8qLnB5Il0KdGVzdHBhdGhzID0g
+WyJ4YXJyYXkvdGVzdHMiLCAicHJvcGVydGllcyJdCgpbdG9vbC5hbGlhc2VzXQp0ZXN0ID0gInB5
+dGVzdCIKClt0b29sLnJlcG8tcmV2aWV3XQppZ25vcmUgPSBbCiAgIlBQMzA4IiwgIyBUaGlzIG9w
+dGlvbiBjcmVhdGVzIGEgbGFyZ2UgYW1vdW50IG9mIGxvZyBsaW5lcy4KXQoKW3Rvb2wudHlwb3Nd
+CgpbdG9vbC50eXBvcy5kZWZhdWx0XQpleHRlbmQtaWdub3JlLWlkZW50aWZpZXJzLXJlID0gWwog
+ICMgVmFyaWFibGUgbmFtZXMKICAibmRfLioiLAogICIuKl9uZCIsCiAgImJhXy4qIiwKICAiLipf
+YmEiLAogICJzZXJfLioiLAogICIuKl9zZXIiLAogICMgRnVuY3Rpb24vY2xhc3MgbmFtZXMKICAi
+TkRBcnJheS4qIiwKICAiLipOREFycmF5LioiLApdCgpbdG9vbC50eXBvcy5kZWZhdWx0LmV4dGVu
+ZC13b3Jkc10KIyBOdW1QeSBmdW5jdGlvbiBuYW1lcwphcmFuZ2UgPSAiYXJhbmdlIgpvbmQgPSAi
+b25kIgphc28gPSAiYXNvIgoKIyBUZWNobmljYWwgdGVybXMKbmQgPSAibmQiCm5pbiA9ICJuaW4i
+Cm5jbHVzaXZlID0gIm5jbHVzaXZlIiAgICMgcGFydCBvZiAiaW5jbHVzaXZlIiBpbiBlcnJvciBt
+ZXNzYWdlcwp3cml0ZWFibGUgPSAid3JpdGVhYmxlIgoKIyBWYXJpYWJsZSBuYW1lcwpiYSA9ICJi
+YSIKc2VyID0gInNlciIKZm8gPSAiZm8iCml5ID0gIml5Igp2YXJ0ID0gInZhcnQiCmVkZSA9ICJl
+ZGUiCldSSVRFQUJMRSA9ICJXUklURUFCTEUiCgojIE9yZ2FuaXphdGlvbi9JbnN0aXR1dGlvbiBu
+YW1lcwpTdGljaHRpbmcgPSAiU3RpY2h0aW5nIgpNYXRoZW1hdGlzY2ggPSAiTWF0aGVtYXRpc2No
+IgoKIyBQZW9wbGUncyBuYW1lcwpTb2xlciA9ICJTb2xlciIKQnJ1bmluZyA9ICJCcnVuaW5nIgpU
+dW5nID0gIlR1bmciCkNsYXVzID0gIkNsYXVzIgpDZWxsZXMgPSAiQ2VsbGVzIgpzbG93eSA9ICJz
+bG93eSIKQ29tbXVuID0gIkNvbW11biIKTm9pY2UgPSAiTm9pY2UiCkhheCA9ICJIYXgiCllhdSA9
+ICJZYXUiCndobiA9ICJ3aG4iClNvbSA9ICJTb20iCgojIFRlc3RzCk9tZSA9ICJPbWUiClNVUiA9
+ICJTVVIiClRpbyA9ICJUaW8iCk9ubyA9ICJPbm8iCmFibCA9ICJhYmwiCgojIFRlY2huaWNhbCB0
+ZXJtcwpzcGxpdHRlZCA9ICJzcGxpdHRlZCIKY2hpbGRzID0gImNoaWxkcyIKY3V0dGVkID0gImN1
+dHRlZCIKTE9DQSA9ICJMT0NBIgpTTEVQID0gIlNMRVAiCgpbdG9vbC50eXBvcy50eXBlLmp1cHl0
+ZXJdCmV4dGVuZC1pZ25vcmUtcmUgPSBbIlwiaWRcIjogXCIuKlwiIl0K
